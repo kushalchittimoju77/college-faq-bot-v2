@@ -1,0 +1,27 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#7A1232"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F8EEF1"
+textColor = "#2A0E18"
+borderColor = "#DDC3CB"
+linkColor = "#7A1232"
+font = "'Anek Telugu', 'Nirmala UI', sans-serif"
+headingFont = "'Anek Telugu', 'Nirmala UI', sans-serif"
+baseFontSize = 17
+baseRadius = "10px"
+
+[[theme.fontFaces]]
+family = "Anek Telugu"
+url = "app/static/AnekTelugu.ttf"
+style = "normal"
+weight = "100 800"
