@@ -1,4 +1,6 @@
 """The admin page: log in, see what needs work, and change answers."""
+import hmac
+import os
 import time
 
 import streamlit as st
@@ -10,11 +12,31 @@ import set_password
 NEW = "Add a new question"
 VIEWS = ["Needs attention", "Edit an answer", "All answers"]
 
+if hasattr(time, "tzset"):  # the online server uses another time zone, so switch it to India time
+    os.environ["TZ"] = "IST-5:30"
+    time.tzset()
+
+
+def online_password():
+    """The password from Streamlit's Secrets box. Empty on a laptop, which uses the file."""
+    try:
+        return str(st.secrets.get("admin_password", ""))
+    except FileNotFoundError:
+        return ""
+
+
+def password_is_correct(typed):
+    secret = online_password()
+    if secret:
+        return hmac.compare_digest(typed.encode(), secret.encode())
+    return set_password.is_correct(typed)
+
 
 def show_login():
     st.title("Admin login")
-    if not set_password.PASSWORD_PATH.exists():
-        st.error("No admin password yet. Run this in the terminal: python set_password.py")
+    if not online_password() and not set_password.PASSWORD_PATH.exists():
+        st.error("No admin password yet. On a laptop, run: python set_password.py. "
+                 "Online, add admin_password in the app's Secrets.")
         return
     with st.form("login"):
         name = st.text_input("Your name (saved beside every change you make)", max_chars=60)
@@ -24,7 +46,7 @@ def show_login():
         return
     if not name.strip():
         st.error("Please enter your name.")
-    elif set_password.is_correct(password):
+    elif password_is_correct(password):
         st.session_state.admin_name = name.strip()
         st.rerun()
     else:
